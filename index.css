@@ -1,0 +1,110 @@
+.banner {
+  padding: 0;
+  background-color: #52575c;
+  color: white;
+}
+
+.banner-text {
+  padding: 8px 20px;
+  margin: 0;
+}
+
+
+#join-form {
+  margin-top: 10px;
+}
+
+.tips {
+  font-size: 12px;
+  margin-bottom: 2px;
+  color: gray;
+}
+
+.join-info-text {
+  margin-bottom: 2px;
+}
+
+input {
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.player {
+  width: 480px;
+  height: 320px;
+}
+
+.player-name {
+  margin: 8px 0;
+}
+
+#success-alert, #success-alert-with-token {
+  display: none;
+}
+
+/* Remote Control Panel Styles */
+#remote-control-panel {
+  border-top: 2px solid #dee2e6;
+  padding-top: 20px;
+}
+
+.user-list {
+  max-height: 400px;
+  overflow-y: auto;
+  border: 1px solid #dee2e6;
+  border-radius: 5px;
+  padding: 15px;
+  background-color: #f8f9fa;
+}
+
+.user-item {
+  margin-bottom: 10px;
+  padding: 10px;
+  background-color: white;
+  border-radius: 5px;
+  border: 1px solid #e9ecef;
+}
+
+.user-item:last-child {
+  margin-bottom: 0;
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.form-check-label {
+  flex-grow: 1;
+  margin-left: 8px;
+}
+
+select {
+  width: 100%;
+  margin-bottom: 2px;
+  padding: 5px;
+  border: 1px solid #ced4da;
+  border-radius: 3px;
+}
+
+@media (max-width: 640px) {
+  .player {
+    width: 320px;
+    height: 240px;
+  }
+  
+  #remote-control-panel .col-md-6 {
+    margin-bottom: 20px;
+  }
+  
+  .form-check {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .form-check button {
+    margin-top: 5px;
+    margin-left: 0;
+  }
+}
