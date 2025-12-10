@@ -286,38 +286,70 @@ async function massSubscribeSelected() {
   }
 
   try {
-    // Use massSubscribe API
-    await client.massSubscribe(selectedUsers, "video");
-    await client.massSubscribe(selectedUsers, "audio");
+    // Create subscription lists for video and audio
+    const videoSubscriptions = selectedUsers.map(user => ({user, mediaType: 'video'}));
+    const audioSubscriptions = selectedUsers.map(user => ({user, mediaType: 'audio'}));
     
-    // Update UI for all subscribed users
-    selectedUsers.forEach(user => {
-      const uid = user.uid;
-      subscribedUsers[uid] = user;
-      
-      // Create video player
-      if (user.videoTrack) {
-        const player = $(`
-          <div id="player-wrapper-${uid}">
-            <p class="player-name">remoteUser(${uid})</p>
-            <div id="player-${uid}" class="player"></div>
-          </div>
-        `);
-        $("#remote-playerlist").append(player);
-        user.videoTrack.play(`player-${uid}`);
+    // Use massSubscribe API with correct format
+    const videoResults = await client.massSubscribe(videoSubscriptions);
+    const audioResults = await client.massSubscribe(audioSubscriptions);
+    
+    // Process results and update UI
+    const allResults = [...videoResults, ...audioResults];
+    const subscribedUIDs = new Set();
+    
+    for (const {track, mediaType, error} of allResults) {
+      if (error) {
+        console.error(`Failed to subscribe to ${mediaType}:`, error);
+        continue;
       }
       
-      // Play audio
-      if (user.audioTrack) {
-        user.audioTrack.play();
+      if (track) {
+        const uid = track.getUserId();
+        subscribedUIDs.add(uid);
+        
+        // Store track in the user object
+        const userObj = selectedUsers.find(u => u.uid === uid);
+        if (userObj) {
+          if (mediaType === 'video') {
+            userObj.videoTrack = track;
+          } else if (mediaType === 'audio') {
+            userObj.audioTrack = track;
+          }
+        }
       }
-      
-      // Move to subscribed list
-      addUserToSubscribedList(user);
-      $(`#available-user-${uid}`).remove();
+    }
+    
+    // Update UI for successfully subscribed users
+    subscribedUIDs.forEach(uid => {
+      const user = selectedUsers.find(u => u.uid === uid);
+      if (user) {
+        subscribedUsers[uid] = user;
+        
+        // Create video player
+        if (user.videoTrack) {
+          const player = $(`
+            <div id="player-wrapper-${uid}">
+              <p class="player-name">remoteUser(${uid})</p>
+              <div id="player-${uid}" class="player"></div>
+            </div>
+          `);
+          $("#remote-playerlist").append(player);
+          user.videoTrack.play(`player-${uid}`);
+        }
+        
+        // Play audio
+        if (user.audioTrack) {
+          user.audioTrack.play();
+        }
+        
+        // Move to subscribed list
+        addUserToSubscribedList(user);
+        $(`#available-user-${uid}`).remove();
+      }
     });
     
-    console.log(`Mass subscribed to ${selectedUsers.length} users`);
+    console.log(`Mass subscribed to ${subscribedUIDs.size} users`);
   } catch (error) {
     console.error("Mass subscribe failed:", error);
   }
@@ -338,8 +370,9 @@ async function massUnsubscribeSelected() {
   }
 
   try {
-    // Use massUnsubscribe API
-    await client.massUnsubscribe(selectedUsers);
+    // Use massUnsubscribe API with correct format
+    const unsubscribeList = selectedUsers.map(user => ({user}));
+    await client.massUnsubscribe(unsubscribeList);
     
     // Update UI for all unsubscribed users
     selectedUsers.forEach(user => {
